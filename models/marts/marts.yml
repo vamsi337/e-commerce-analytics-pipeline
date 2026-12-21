@@ -9,6 +9,32 @@ models:
       - name: revenue
         tests: [not_null]
 
+  - name: fct_order_items
+    description: Fact table at order-item grain (one row per item sold), excluding cancelled and returned items. Joins to dim_customers, dim_products and dim_date.
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: user_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: order_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+      - name: sale_price
+        tests: [not_null]
+
   - name: dim_customers
     description: One row per customer with order count and lifetime value.
     columns:
@@ -16,3 +42,17 @@ models:
         tests: [unique, not_null]
       - name: lifetime_value
         description: Total spend on items that were not cancelled or returned.
+
+  - name: dim_products
+    description: One row per product with category, brand, department, cost and retail price.
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: category
+        tests: [not_null]
+
+  - name: dim_date
+    description: One row per calendar day across the order date range.
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
