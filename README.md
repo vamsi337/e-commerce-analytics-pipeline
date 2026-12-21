@@ -9,7 +9,10 @@ scheduled daily with GitHub Actions, feeding a Looker Studio dashboard.
 ## Architecture
 BigQuery public dataset (thelook_ecommerce)
   -> dbt staging views (cleaning, renaming, PII removed)
-  -> dbt mart tables (fct_daily_sales, dim_customers)
+  -> dbt mart tables: a Kimball star schema
+     fct_order_items (one row per item sold)
+       joined to dim_customers, dim_products, dim_date
+     plus fct_daily_sales (daily summary for trend reporting)
   -> dbt tests on every run (unique, not_null, accepted_values, relationships)
   -> Looker Studio dashboard
 Orchestration: GitHub Actions runs `dbt build` daily at 06:00 UTC.
